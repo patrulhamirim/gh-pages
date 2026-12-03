@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviço de Recrutamento e Seleção em Goiânia: Estruturação de Dinâmicas de Grupo e Entrevistas Técnicas Aprofundadas - Patrulha Mirim</title>
+    <meta name="description" content="">
+    
+    
+    <link rel="canonical" href="https://www.patrulhamirim.com.br/serviço-de-recrutamento-e-seleção-em-goiânia-estruturação-de-dinâmicas-de-grupo-e-entrevistas-técnicas-aprofundadas/" />
+    
+    
+    
+    
+    <link rel="icon" href="/static/uploads/icon.JPG" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/static/uploads/icon.JPG">
+    
+
+    <link rel="stylesheet" href="/themes/gshow_pop_v2/assets/css/style.css?v=2.0">
+    <!-- Bootstrap Icons (Usado internamente pelo CMS e para redes sociais) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Algumas lógicas do CMS dependem de classes Bootstrap puras (RaioX). Injetamos a versão ultra-leve do bootstrap apenas para os blocos do CMS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Sistema de Paletas de Cores -->
+    
+    <style>
+        :root {
+            --accent-color: #c4170c !important;
+            --accent-hover: #9c1209 !important;
+            --accent-dark: #750d07 !important;
+        }
+    </style>
+    
+
+    
+</head>
+<body>
+<header class="gs-header">
+    <div class="gs-header__container">
+        <!-- Lado Esquerdo -->
+        <div class="gs-header__left">
+            <button class="gs-header__menu-btn" id="gs-menu-toggle" aria-label="Abrir Menu">
+                <i class="bi bi-list"></i>
+                <span class="gs-header__menu-text">MENU</span>
+            </button>
+
+            <a href="/" class="gs-header__logo">
+                
+                    <img src="/static/uploads/patrulha-mirim.JPG" alt="Patrulha Mirim">
+                
+            </a>
+        </div>
+
+        <!-- Centro: Nome do Site com fonte fina -->
+        <a href="/" class="gs-header__center">
+            Patrulha Mirim
+        </a>
+
+        <!-- Lado Direito: Buscar -->
+        <div class="gs-header__right">
+            <button class="gs-header__right-item" id="gs-search-toggle" aria-label="Pesquisar" style="background:none; border:none; color:#fff;">
+                <i class="bi bi-search"></i>
+                <span style="text-transform: uppercase;">Buscar</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Overlay de Busca (Search Modal) -->
+<div class="gs-search-overlay" id="gs-search-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; padding:2rem;">
+    <button id="gs-search-close" style="position:absolute; top:20px; right:30px; background:none; border:none; color:#fff; font-size:2rem; cursor:pointer;"><i class="bi bi-x-lg"></i></button>
+    <div style="max-width:600px; margin: 4rem auto 0; text-align:center;">
+        <input type="text" id="gs-search-input" placeholder="O que você está procurando?" style="width:100%; padding:1rem; font-size:1.5rem; border:none; border-bottom:2px solid var(--accent-color); background:transparent; color:#fff; outline:none; font-family:var(--font-ui);">
+        <div id="gs-search-results" style="margin-top:2rem; text-align:left; max-height:60vh; overflow-y:auto; font-family:var(--font-ui);"></div>
+    </div>
+</div>
+
+<!-- Sub-Barra de Categoria (Rosa Escuro) -->
+<div class="gs-header__subbar">
+    
+        <a href="/categoria/testes/" style="color:#ffffff;">Testes</a>
+    
+</div>
+
+<!-- Overlay Escuro do Menu -->
+<div class="gs-overlay" id="gs-overlay"></div>
+
+<!-- Menu Oculto (Offcanvas) -->
+<nav class="gs-nav-offcanvas" id="gs-offcanvas">
+    <button class="gs-nav-offcanvas__close" id="gs-menu-close" aria-label="Fechar Menu">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <br><br>
+    
+        <a href="/">INÍCIO</a>
+        
+            <a href="/categoria/carros/">Carros</a>
+        
+            <a href="/categoria/guias/">Guias</a>
+        
+            <a href="/categoria/testes/">Testes</a>
+        
+    
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- MENU HAMBURGUER LOGIC ---
+        const toggleBtn = document.getElementById('gs-menu-toggle');
+        const closeBtn = document.getElementById('gs-menu-close');
+        const offcanvas = document.getElementById('gs-offcanvas');
+        const overlay = document.getElementById('gs-overlay');
+
+        function openMenu() {
+            offcanvas.classList.add('open');
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            offcanvas.classList.remove('open');
+            overlay.classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
+
+        if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
+        if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+        if (overlay) overlay.addEventListener('click', closeMenu);
+
+        // --- SEARCH LOGIC ---
+        const searchToggle = document.getElementById('gs-search-toggle');
+        const searchOverlay = document.getElementById('gs-search-overlay');
+        const searchClose = document.getElementById('gs-search-close');
+        const searchInput = document.getElementById('gs-search-input');
+        const searchResults = document.getElementById('gs-search-results');
+        let postsData = [];
+
+        if (searchToggle && searchOverlay) {
+            searchToggle.addEventListener('click', function() {
+                searchOverlay.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                searchInput.focus();
+                
+                // Fetch posts.json only once
+                if (postsData.length === 0) {
+                    fetch('/posts.json')
+                        .then(response => response.json())
+                        .then(data => { postsData = data; })
+                        .catch(err => console.error('Erro ao carregar pesquisa', err));
+                }
+            });
+            
+            searchClose.addEventListener('click', function() {
+                searchOverlay.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+            
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                searchResults.innerHTML = '';
+                if (query.length < 2) return;
+                
+                const filtered = postsData.filter(post => post.title.toLowerCase().includes(query));
+                
+                if (filtered.length === 0) {
+                    searchResults.innerHTML = '<p style="color:#aaa; text-align:center; padding:1rem;">Nenhum resultado encontrado.</p>';
+                    return;
+                }
+                
+                filtered.forEach(post => {
+                    const link = document.createElement('a');
+                    link.href = '/' + post.slug + '/';
+                    link.style.display = 'flex';
+                    link.style.gap = '15px';
+                    link.style.alignItems = 'center';
+                    link.style.padding = '10px 0';
+                    link.style.borderBottom = '1px solid #333';
+                    link.style.color = '#fff';
+                    link.style.textDecoration = 'none';
+                    
+                    let imgHtml = post.image ? `<img src="${post.image}" style="width:60px; height:60px; object-fit:cover; border-radius:4px;">` : `<div style="width:60px; height:60px; background:#444; border-radius:4px;"></div>`;
+                    
+                    link.innerHTML = imgHtml + `<div><div style="font-size:0.8rem; color:#aaa;">${post.date || ''}</div><div style="font-weight:700;">${post.title}</div></div>`;
+                    searchResults.appendChild(link);
+                });
+            });
+        }
+    });
+</script>
+
+<main class="container" style="padding-top: 3rem;">
+    <article>
+        <header class="post-header">
+            
+            <h1 class="post-title">Serviço de Recrutamento e Seleção em Goiânia: Estruturação de Dinâmicas de Grupo e Entrevistas Técnicas Aprofundadas</h1>
+            
+            
+
+            <div class="post-meta" style="margin-top: 1rem; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 1rem 0; max-width: 760px; margin-left: auto; margin-right: auto;">
+                
+                    <div style="display: flex; align-items: center; gap: 0.5rem; justify-content: center;">
+                        
+                            <i class="bi bi-person-circle" style="font-size: 2rem; color: var(--text-muted);"></i>
+                        
+                        <span style="font-weight: 700; color: var(--text-main);">Por <a href="/autor/zequinha-meireles/" style="color: var(--accent-color);">Zequinha Meireles</a></span>
+                    </div>
+                
+                <div style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; flex: 1 1 auto;">
+                    <time datetime="2026-10-09" style="color: var(--text-muted);">
+                        09/10/2026 14:23
+                    </time>
+                    <div style="display: flex; gap: 15px; font-size: 1.3rem; color: var(--accent-color);">
+                        
+                        
+                        
+                        
+                        
+                        
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        
+            <figure class="post-featured-image">
+                <img src="/static/uploads/servico-de-recrutamento-e-selecao-em-goiania-estruturacao-de-dinamicas-de-grupo-e-entrevistas-tecnicas-aprofundadas.webp?v=1791555824" alt="Serviço de Recrutamento e Seleção em Goiânia: Estruturação de Dinâmicas de Grupo e Entrevistas Técnicas Aprofundadas">
+            </figure>
+        
+
+        
+
+        <div class="post-content">
+            <h2>Introdu&ccedil;&atilde;o Ao Recrutamento E Sele&ccedil;&atilde;o Moderna</h2>
+<p>A <strong>contrata&ccedil;&atilde;o de talentos</strong> &eacute; um dos pilares fundamentais para o sucesso organizacional, especialmente em mercados regionais competitivos como o de Goi&acirc;nia. Encontrar o profissional ideal n&atilde;o &eacute; apenas uma quest&atilde;o de analisar curr&iacute;culos; envolve um processo estruturado que avalia compet&ecirc;ncias t&eacute;cnicas, comportamentais e o fit cultural com a empresa. Por isso, a combina&ccedil;&atilde;o de ferramentas como <strong>din&acirc;micas de grupo</strong> e <strong>entrevistas t&eacute;cnicas aprofundadas</strong> tem se mostrado cada vez mais eficaz.</p>
+<p>A efici&ecirc;ncia desse processo depende da aplica&ccedil;&atilde;o de m&eacute;todos precisos e alinhados com as necessidades espec&iacute;ficas de cada vaga, garantindo que as empresas n&atilde;o apenas preencham posi&ccedil;&otilde;es, mas construam equipes coesas e produtivas.</p>
+<p>Nesse contexto, o <a href="https://se7e.cnt.br/site/pagina-adicional/60/recrutamento-e-selecao-em-goiania" target="_blank" rel="noopener">servi&ccedil;o de recrutamento e sele&ccedil;&atilde;o em Goi&acirc;nia</a> ganha relev&acirc;ncia ao oferecer solu&ccedil;&otilde;es personalizadas que atendam &agrave;s especificidades regionais e setoriais, garantindo que as contrata&ccedil;&otilde;es estejam alinhadas com as demandas do mercado e as expectativas das organiza&ccedil;&otilde;es.</p>
+<h2>A Import&acirc;ncia Das Din&acirc;micas De Grupo No Processo Seletivo</h2>
+<h3>O que s&atilde;o Din&acirc;micas de Grupo?</h3>
+<p>As <strong>din&acirc;micas de grupo</strong> s&atilde;o atividades planejadas para avaliar habilidades interpessoais, capacidade de trabalho em equipe, comunica&ccedil;&atilde;o, lideran&ccedil;a e resolu&ccedil;&atilde;o de conflitos entre os candidatos. Elas proporcionam uma vis&atilde;o realista do comportamento dos profissionais em situa&ccedil;&otilde;es pr&aacute;ticas, simulando desafios que podem ocorrer no ambiente de trabalho.</p>
+<p>Ao aplicar essas din&acirc;micas, os recrutadores conseguem identificar quais candidatos possuem as soft skills necess&aacute;rias para o cargo, indo al&eacute;m do que um curr&iacute;culo pode revelar.</p>
+<h3>Benef&iacute;cios das Din&acirc;micas para as Empresas</h3>
+<p>- <strong>Avalia&ccedil;&atilde;o do comportamento em grupo:</strong> Permite observar como cada candidato interage com os demais, se assume lideran&ccedil;a ou segue, e como resolve problemas coletivamente.</p>
+<p>- <strong>Redu&ccedil;&atilde;o de erros na contrata&ccedil;&atilde;o:</strong> Compreender o perfil comportamental ajuda a evitar contrata&ccedil;&otilde;es que podem n&atilde;o se adaptar &agrave; cultura organizacional.</p>
+<p>- <strong>Identifica&ccedil;&atilde;o de potenciais l&iacute;deres:</strong> Din&acirc;micas bem estruturadas apontam profissionais que se destacam por iniciativa e capacidade de motivar equipes.</p>
+<h3>Tipos de Din&acirc;micas Comuns no Mercado</h3>
+<p>- <strong>Estudos de caso:</strong> Os candidatos recebem um problema real ou simulado para resolver em grupo.</p>
+<p>- <strong>Jogos de pap&eacute;is:</strong> Simula&ccedil;&otilde;es de situa&ccedil;&otilde;es espec&iacute;ficas do trabalho, permitindo a an&aacute;lise de rea&ccedil;&otilde;es e tomadas de decis&atilde;o.</p>
+<p>- <strong>Atividades criativas:</strong> Propostas que incentivam inova&ccedil;&atilde;o e pensamento fora da caixa.</p>
+<h2>Entrevistas T&eacute;cnicas Aprofundadas: Avaliando O Conhecimento Espec&iacute;fico</h2>
+<h3>A Relev&acirc;ncia da Entrevista T&eacute;cnica</h3>
+<p>Enquanto as din&acirc;micas de grupo focam nas habilidades interpessoais, as <strong>entrevistas t&eacute;cnicas aprofundadas</strong> concentram-se em validar o conhecimento e a experi&ecirc;ncia pr&aacute;tica dos candidatos. Em setores que exigem alta especializa&ccedil;&atilde;o, essa etapa &eacute; crucial para garantir que o profissional tenha dom&iacute;nio sobre as ferramentas, processos e tecnologias relevantes para a fun&ccedil;&atilde;o.</p>
+<p>Realizar entrevistas t&eacute;cnicas de forma detalhada permite que os recrutadores fa&ccedil;am perguntas espec&iacute;ficas, desafiem o candidato com situa&ccedil;&otilde;es reais e avaliem seu racioc&iacute;nio l&oacute;gico e capacidade de solu&ccedil;&atilde;o de problemas.</p>
+<h3>Como Estruturar uma Entrevista T&eacute;cnica Eficiente</h3>
+<p>- <strong>Prepara&ccedil;&atilde;o detalhada:</strong> O entrevistador deve conhecer profundamente a vaga e os requisitos t&eacute;cnicos, al&eacute;m de preparar um roteiro com perguntas que abrangem desde conceitos b&aacute;sicos at&eacute; desafios complexos.</p>
+<p>- <strong>Quest&otilde;es pr&aacute;ticas:</strong> Incluir testes, problemas para resolver ou an&aacute;lises de casos que permitam observar a aplica&ccedil;&atilde;o do conhecimento.</p>
+<p>- <strong>Feedback e di&aacute;logo:</strong> Promover um ambiente aberto para que o candidato explique seu racioc&iacute;nio, d&uacute;vidas e experi&ecirc;ncias anteriores.</p>
+<h3>Exemplos de Perguntas T&eacute;cnicas para Diferentes &Aacute;reas</h3>
+<p>- <strong>TI:</strong> "Como voc&ecirc; abordaria a otimiza&ccedil;&atilde;o de um banco de dados com alto volume de consultas simult&acirc;neas?"</p>
+<p>- <strong>Engenharia:</strong> "Descreva um projeto onde teve que solucionar um problema estrutural complexo."</p>
+<p>- <strong>Marketing:</strong> "Qual estrat&eacute;gia voc&ecirc; utilizaria para aumentar o engajamento em campanhas digitais com baixo or&ccedil;amento?"</p>
+<h2>O Cen&aacute;rio Do Mercado De Trabalho Em Goi&acirc;nia</h2>
+<p>Goi&acirc;nia tem apresentado um crescimento econ&ocirc;mico significativo, com destaque para setores como tecnologia, agroneg&oacute;cio, servi&ccedil;os e com&eacute;rcio. Este dinamismo exige que as empresas locais estejam cada vez mais preparadas para atrair e reter talentos qualificados.</p>
+<h2>Como Estruturar Processos Seletivos Eficazes Em Goi&acirc;nia</h2>
+<h3>Entendimento do Perfil da Vaga</h3>
+<p>Antes de qualquer etapa, &eacute; essencial fazer um mapeamento detalhado do perfil desejado, incluindo:</p>
+<p>- Compet&ecirc;ncias t&eacute;cnicas e comportamentais</p>
+<p>- Experi&ecirc;ncia m&iacute;nima necess&aacute;ria</p>
+<p>- Grau de escolaridade</p>
+<p>- Soft skills priorit&aacute;rias para o cargo</p>
+<p>Esse levantamento orienta a escolha das din&acirc;micas e dos tipos de entrevistas, tornando o processo mais assertivo.</p>
+<h3>Integra&ccedil;&atilde;o das Din&acirc;micas de Grupo e Entrevistas T&eacute;cnicas</h3>
+<p>A combina&ccedil;&atilde;o das duas ferramentas permite avaliar o candidato sob m&uacute;ltiplos aspectos:</p>
+<p>- In&iacute;cio com uma din&acirc;mica de grupo para observar habilidades sociais e comportamento</p>
+<p>- Seguida por uma entrevista t&eacute;cnica para validar conhecimentos espec&iacute;ficos</p>
+<p>- Possibilidade de incluir testes pr&aacute;ticos ou avalia&ccedil;&otilde;es complementares</p>
+<p>Esse modelo garante uma an&aacute;lise completa, minimizando riscos de contrata&ccedil;&otilde;es inadequadas.</p>
+<h3>Uso de Tecnologia para Otimiza&ccedil;&atilde;o</h3>
+<p>Empresas em Goi&acirc;nia t&ecirc;m adotado sistemas de <strong>gest&atilde;o de recrutamento (ATS)</strong> que facilitam o acompanhamento dos candidatos, agendamento de entrevistas e armazenamento de feedbacks. Al&eacute;m disso, entrevistas online e din&acirc;micas virtuais t&ecirc;m ampliado o alcance e a agilidade dos processos seletivos.</p>
+<h2>Vantagens De Contratar Uma Consultoria Especializada</h2>
+<p>Optar por uma consultoria especializada em recrutamento e sele&ccedil;&atilde;o traz benef&iacute;cios como:</p>
+<p>- <strong>Conhecimento do mercado local:</strong> Entendimento profundo das particularidades regionais e setoriais.</p>
+<p>- <strong>Padr&otilde;es profissionais:</strong> Aplica&ccedil;&atilde;o de metodologias testadas e eficazes para avalia&ccedil;&atilde;o de candidatos.</p>
+<p>- <strong>Economia de tempo e recursos:</strong> Redu&ccedil;&atilde;o do ciclo de contrata&ccedil;&atilde;o com processos bem estruturados.</p>
+<p>- <strong>Aumento da qualidade das contrata&ccedil;&otilde;es:</strong> Foco em resultados que impactam positivamente o desempenho organizacional.</p>
+<h2>Desafios Comuns E Como Super&aacute;-Los</h2>
+<h3>Falta de Alinhamento entre Empresa e Candidato</h3>
+<p>Um dos maiores desafios &eacute; garantir que o candidato compreenda as expectativas da empresa e que haja sinergia cultural. Para isso, &eacute; fundamental que o recrutador promova uma comunica&ccedil;&atilde;o clara e transparente durante todas as fases.</p>
+<h3>Avalia&ccedil;&atilde;o Imparcial dos Candidatos</h3>
+<p>Evitar vieses &eacute; essencial para um processo justo. A estrutura&ccedil;&atilde;o padronizada das din&acirc;micas e entrevistas t&eacute;cnicas ajuda a manter crit&eacute;rios objetivos.</p>
+<h3>Adaptabilidade &agrave;s Mudan&ccedil;as do Mercado</h3>
+<p>O mercado de trabalho evolui rapidamente, e as demandas por novas compet&ecirc;ncias surgem constantemente. Manter os processos atualizados e investir em capacita&ccedil;&atilde;o dos recrutadores s&atilde;o medidas importantes para acompanhar essas transforma&ccedil;&otilde;es.</p>
+<h2>Boas Pr&aacute;ticas Na Condu&ccedil;&atilde;o De Din&acirc;micas E Entrevistas T&eacute;cnicas</h2>
+<p>- <strong>Prepara&ccedil;&atilde;o dos candidatos:</strong> Informar previamente sobre o formato das din&acirc;micas e entrevistas para reduzir ansiedade.</p>
+<p>- <strong>Observa&ccedil;&atilde;o criteriosa:</strong> Anotar comportamentos relevantes durante as din&acirc;micas, evitando julgamentos superficiais.</p>
+<p>- <strong>Feedback construtivo:</strong> Oferecer retorno aos candidatos, mesmo aos n&atilde;o selecionados, fortalecendo a imagem da empresa.</p>
+<p>- <strong>Documenta&ccedil;&atilde;o detalhada:</strong> Registrar todas as etapas e impress&otilde;es para an&aacute;lises posteriores e tomadas de decis&atilde;o fundamentadas.</p>
+<h2>Impactos Positivos Na Organiza&ccedil;&atilde;o</h2>
+<p>Um processo seletivo bem estruturado reflete diretamente na qualidade do time e nos resultados da empresa. Profissionais alinhados com a cultura e capacitados tecnicamente contribuem para:</p>
+<p>- Maior produtividade</p>
+<p>- Redu&ccedil;&atilde;o do turnover</p>
+<p>- Melhoria do clima organizacional</p>
+<p>- Crescimento sustent&aacute;vel</p>
+<h2>Conclus&atilde;o</h2>
+<p>A <strong>estrutura&ccedil;&atilde;o de din&acirc;micas de grupo</strong> combinada com <strong>entrevistas t&eacute;cnicas aprofundadas</strong> representa uma estrat&eacute;gia poderosa para a contrata&ccedil;&atilde;o de talentos em Goi&acirc;nia. Essa abordagem integrada assegura que as empresas consigam avaliar tanto as compet&ecirc;ncias t&eacute;cnicas quanto as habilidades comportamentais dos candidatos, promovendo decis&otilde;es mais acertadas.</p>
+<p>Ao investir em processos seletivos personalizados, alinhados com o mercado local e com as exig&ecirc;ncias espec&iacute;ficas de cada vaga, as organiza&ccedil;&otilde;es fortalecem suas equipes e se posicionam de forma competitiva em um cen&aacute;rio cada vez mais desafiador.</p>
+<p>Por fim, a ado&ccedil;&atilde;o de metodologias modernas, aliada a ferramentas tecnol&oacute;gicas e consultoria especializada, torna o recrutamento e sele&ccedil;&atilde;o um diferencial estrat&eacute;gico para o sucesso das empresas na capital goiana.</p>
+        </div>
+
+        
+    </article>
+</main>
+
+<footer class="gs-footer">
+    <div class="container">
+        <div class="gs-footer__social">
+            
+            
+            
+            
+        </div>
+        
+        <ul class="gs-footer__menu">
+            
+        </ul>
+        
+        
+        <div class="gs-footer__copyright">
+            Copyright © 2026 Patrulha Mirim
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Carrossel nativo simplificado (substituto das chamadas de script originais caso tenha blocos CMS)
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.addEventListener('click', function(e) {
+            const btnPrev = e.target.closest('.btn-carousel-prev');
+            if (btnPrev) {
+                const wrapper = btnPrev.closest('div[id^="carrossel-"]');
+                const track = wrapper.querySelector('.dsc-track');
+                const item = track.querySelector('.dsc-item');
+                if (track && item) {
+                    const scrollAmount = item.offsetWidth + 20;
+                    if (track.scrollLeft <= 5) { track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' }); } 
+                    else { track.scrollBy({ left: -scrollAmount, behavior: 'smooth' }); }
+                }
+                return;
+            }
+            const btnNext = e.target.closest('.btn-carousel-next');
+            if (btnNext) {
+                const wrapper = btnNext.closest('div[id^="carrossel-"]');
+                const track = wrapper.querySelector('.dsc-track');
+                const item = track.querySelector('.dsc-item');
+                if (track && item) {
+                    const scrollAmount = item.offsetWidth + 20;
+                    if (track.scrollLeft + track.offsetWidth >= track.scrollWidth - 5) { track.scrollTo({ left: 0, behavior: 'smooth' }); } 
+                    else { track.scrollBy({ left: scrollAmount, behavior: 'smooth' }); }
+                }
+                return;
+            }
+        });
+    });
+</script>
+</body>
+</html>
